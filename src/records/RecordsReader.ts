@@ -105,6 +105,9 @@ export function readRecords(
   columns: readonly Column[],
   timeoutInMs: number,
 ): AsyncResult<RecordsError, RecordsPage> {
+  if (!DB_SCHEMA) {
+    return Promise.resolve(Err({ status: 500, message: "The schema of the data in service (DB_SCHEMA) is not set" }))
+  }
   const statement = statementOf(query, columns, DB_SCHEMA)
 
   return db.connect().then(
