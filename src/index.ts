@@ -24,6 +24,7 @@ import { RdAgri } from "./namespaces/RdAgri"
 import { Bsv } from "./namespaces/Bsv"
 import { Inputs } from "./namespaces/Inputs"
 import { Contribute } from "./namespaces/Contribute"
+import { Records } from "./namespaces/Records"
 
 const PORT = import.meta.env.PORT as string
 
@@ -53,4 +54,5 @@ API.new()
   .use(Bsv)
   .use(Inputs)
   .use(Contribute)
+  .use(Records)
   .listen(PORT)

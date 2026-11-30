@@ -228,7 +228,10 @@ export class API {
             if (access !== undefined && !access.allowed) {
               countRequest(access, path, access.denial.status)
 
-              return this.refusal(path, access.denial.status, access.denial.message, {
+              // A route ending with a parameter carries the format in the address it was asked by
+              const address = new URL(req.url).pathname
+
+              return this.refusal(address, access.denial.status, access.denial.message, {
                 ...CROSS_ORIGIN_HEADERS,
                 ...access.denial.headers,
               })

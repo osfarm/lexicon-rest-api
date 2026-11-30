@@ -1013,6 +1013,52 @@ const Paths = (t: Translator) => ({
     }),
   },
 
+  "/records/{table}.json": {
+    get: ResourceEndpoint({
+      description:
+        "Raw rows of a geographic table, as stored: every column under its database name, geometries in EWKT (SRID=4326), dates and moments in ISO 8601 (timestamps without time zone as stored), decimals as numbers, intervals as ISO 8601 durations. Made for Ekylibre, which reads the few records a page needs instead of loading the tables. Tables and the columns they filter on: registered_cadastral_parcels (id, town_insee_code, section_prefix, section, work_number), registered_cadastral_buildings (id, reference_name, nature), registered_hydrographic_items (id, nature), registered_area_items (id, nature, kind), registered_weather_stations (reference_name, country, country_zone, station_code), registered_hourly_weathers (station_id, required; from and to on started_at), registered_postal_codes (id, code, postal_code, country, city_name), registered_soil_depths (id), registered_soil_available_water_capacities (id), registered_natural_zones (id, nature), registered_protected_water_zones (id), registered_quality_and_origin_signs (id, ida), registered_graphic_parcels (id, city_name, cap_crop_code; an id can repeat), registered_cadastral_prices (id, cadastral_parcel_id, mutation_id, postal_code, department). One filter at least. A filter repeated is a list of accepted values. The answer is { table, count, limit, next_offset, records }; next_offset is null on the last page. POST takes the same filters as a JSON object, for a long geometry. The page is at most the page size of the plan (150 without a key); a query longer than the time of the plan answers 504.",
+      category: t("documentation_catalog"),
+      params: {
+        table: {
+          description: "Name of the table. Example: registered_postal_codes.",
+          type: "string",
+        },
+      },
+      query: {
+        bbox: {
+          description:
+            "minLon,minLat,maxLon,maxLat (WGS 84): rows whose geometry overlaps the envelope.",
+          type: "string",
+        },
+        intersects: {
+          description:
+            "A geometry in WKT or EWKT (SRID 4326): rows whose geometry intersects it.",
+          type: "string",
+        },
+        buffer: {
+          description:
+            "With intersects: rows within this distance, in metres (at most 100000).",
+          type: "number",
+        },
+        from: {
+          description: "Hourly weathers: first moment, ISO 8601, inclusive.",
+          type: "string",
+        },
+        to: {
+          description:
+            "Hourly weathers: last moment, ISO 8601, inclusive (a day alone is taken whole).",
+          type: "string",
+        },
+        limit: {
+          description: "Rows per page: 1000 by default, 10000 at most, within the plan.",
+          type: "number",
+        },
+        offset: { description: "Rows to skip.", type: "number", default: 0 },
+      },
+      resourceSchema: {},
+    }),
+  },
+
   "/bundles/{flavor}/{file}": {
     get: ResourceEndpoint({
       description:
